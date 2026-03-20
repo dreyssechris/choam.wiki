@@ -1,0 +1,176 @@
+# Architecture
+
+## System Overview
+
+Finance Tracker follows **Clean Architecture** on the backend and a layered component architecture on the frontend. All services run as containers in a **K3s cluster** on a Raspberry Pi, with **Flux CD** handling GitOps deployments.
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│                        Internet                               │
+│                    (HTTPS via Cloudflare)                      │
+└──────────────────────┬───────────────────────────────────────┘
+                       │
+              Cloudflare Tunnel
+                       │
+┌──────────────────────▼───────────────────────────────────────┐
+│                   Traefik Ingress Controller                  │
+│                   (built-in with K3s)                         │
+│                                                               │
+│   /financetracker/api/*  →  api:8080 (ASP.NET Core)          │
+│   /financetracker/*      →  web:80   (nginx + SPA)           │
+│   /                      →  redirect to /financetracker/     │
+└──────────┬─────────────────────────┬─────────────────────────┘
+           │                         │
+    ┌──────▼──────┐           ┌──────▼──────┐
+    │   Frontend  │           │   Backend   │
+    │  Vue 3 +    │           │ ASP.NET     │
+    │  Quasar 2   │           │ Core 10     │
+    │  Port 80    │           │ Port 8080   │
+    └─────────────┘           └──────┬──────┘
+                                     │
+                              ┌──────▼──────┐
+                              │ PostgreSQL  │
+                              │    16       │
+                              │  Port 5432  │
+                              └─────────────┘
+```
+
+## Backend — Clean Architecture
+
+The backend is split into four projects following Clean Architecture principles:
+
+```
+┌──────────────────────────┐
+│    Presentation Layer    │  ASP.NET Core API, Controllers, Middleware
+├──────────────────────────┤
+│    Application Layer     │  Services, DTOs, Use Cases
+├──────────────────────────┤
+│    Infrastructure Layer  │  EF Core, Repositories, Database Config
+├──────────────────────────┤
+│      Domain Layer        │  Entities, Enums, Interfaces
+└──────────────────────────┘
+```
+
+| Project | Responsibility |
+|---------|---------------|
+| `FinanceTracker.Domain` | Entities (`Transaction`, `Category`), enums, repository interfaces |
+| `FinanceTracker.Application` | Services, DTOs, DI registration — orchestrates use cases |
+| `FinanceTracker.Infrastructure` | EF Core DbContext, repository implementations, migrations |
+| `FinanceTracker.Presentation` | ASP.NET Core host, controllers, middleware, Program.cs |
+
+**Dependency rule:** Each layer only depends on the layer below it. Domain has zero dependencies.
+
+## Frontend — Layered Architecture
+
+```
+┌──────────────┐
+│  Pages       │  Page composition, layout, modal state
+├──────────────┤
+│  Components  │  Presentation, callbacks via props/emits
+├──────────────┤
+│  Composables │  Vue Query wrappers, caching, mutations
+├──────────────┤
+│  API Layer   │  REST client services, fetch abstraction
+├──────────────┤
+│  Contracts   │  TypeScript interfaces/types
+└──────────────┘
+```
+
+## Services
+
+### Frontend (`web`)
+- **Technology:** Vue 3 + Quasar 2 + TypeScript + Vite 7
+- **Purpose:** Single Page Application for transaction and category management
+- **Communication:** REST calls to the backend via `/api/*`
+- **Production:** Static build served by nginx
+- **Routing Base Path:** `/financetracker/`
+
+### Backend (`api`)
+- **Technology:** ASP.NET Core 10 + Entity Framework Core 10
+- **Purpose:** RESTful API for CRUD operations
+- **Communication:** Direct connection to PostgreSQL
+- **Health Check:** `/health` endpoint
+- **Port:** 8080
+
+### Database (`postgres`)
+- **Technology:** PostgreSQL 16 (Alpine)
+- **Purpose:** Persistent data storage
+- **Deployment:** K8s StatefulSet with 5Gi PVC
+- **Migrations:** EF Core Migrations, auto-applied on startup
+
+## Networking & Routing
+
+### Production / Dev (Raspberry Pi)
+
+```
+Browser → Cloudflare → Tunnel → Traefik Ingress → K8s Services
+```
+
+- Cloudflare Tunnel establishes the connection (no port forwarding required)
+- Traefik routes based on URL path with prefix stripping
+- `/financetracker/api/*` → API service (prefix stripped)
+- `/financetracker/*` → Web service (prefix stripped, SPA served from root)
+- `/` → Redirect to `/financetracker/`
+
+### Local Development (Docker Compose)
+
+```
+Browser → localhost:5173 (Vite Dev Server)
+                 ↓ Vite Proxy (/api)
+         localhost:8080 (API) → db:5432
+```
+
+- Frontend and backend run on directly mapped ports
+- Vite proxy forwards `/api` requests to the backend
+- pgAdmin available at `localhost:8081`
+
+## Data Model
+
+```
+┌─────────────┐       1:N       ┌──────────────┐
+│  Category   │◄────────────────│ Transaction  │
+├─────────────┤                 ├──────────────┤
+│ Id (PK)     │                 │ Id (PK)      │
+│ Name (UQ)   │                 │ Title        │
+└─────────────┘                 │ Amount       │
+                                │ Description  │
+                                │ Date         │
+                                │ Type (Enum)  │
+                                │ CategoryId   │
+                                └──────────────┘
+```
+
+**TransactionType:** `Income` | `Expense` | `Investment`
+
+- Category `"Uncategorized"` (Id=1) is seeded as default
+- Deleting a category reassigns its transactions to Uncategorized
+- Category names are unique
+- Transactions are sorted newest-first by default
+
+## Deployment Pipeline
+
+```
+Developer pushes to main
+        │
+        ▼
+GitHub Actions (ci.yml)           ← PR: lint + build checks
+GitHub Actions (cd-dev.yml)       ← Push to main: build ARM64 images → GHCR
+        │                            Update dev kustomization.yaml with SHA tag
+        ▼
+Flux CD detects git change (1m interval)
+        │
+        ▼
+K3s applies updated manifests → new images pulled → pods restarted
+```
+
+**Production:** Triggered by git tags (`v*`), updates prod overlay with version tag.
+
+## Planned Architecture Evolution
+
+| Version | Architecture |
+|---------|-------------|
+| **v0.2** | Clean Architecture monolith (current) |
+| **v1.0** | Stabilized monolith with tests, logging, error handling |
+| **v2.0** | Microservices — Categories as separate service, API Gateway |
+| **v3.0** | Event Bus (RabbitMQ/Redis), Outbox Pattern |
+| **v4.0** | Auth (OpenID Connect/Keycloak), Monitoring (Prometheus/Grafana) |

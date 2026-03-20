@@ -1,1 +1,38 @@
-Welcome to the finance-tracker wiki!
+# Finance Tracker
+
+**Finance Tracker** is a full-stack personal finance application for managing income, expenses, and investments. It runs on a **K3s cluster on a Raspberry Pi** and is accessible via a **Cloudflare Tunnel**.
+
+## Tech Stack
+
+| Layer              | Technology                                         |
+|--------------------|-----------------------------------------------------|
+| **Frontend**       | Vue 3, Quasar 2, TypeScript, Vite 7, TanStack Query |
+| **Backend**        | ASP.NET Core 10, Entity Framework Core 10           |
+| **Database**       | PostgreSQL 16 (Alpine)                              |
+| **Orchestration**  | K3s (Lightweight Kubernetes)                        |
+| **GitOps**         | Flux CD v2                                          |
+| **Reverse Proxy**  | Traefik (built-in with K3s)                         |
+| **CI/CD**          | GitHub Actions (ARM64 cross-compilation)            |
+| **Remote Access**  | Cloudflare Tunnel                                   |
+| **Hosting**        | Raspberry Pi (Ubuntu Server, arm64)                 |
+
+## Wiki Overview
+
+### Project
+- [[Architecture]] — System architecture, Clean Architecture layers, data model
+- [[Roadmap]] — Version planning and planned features
+
+### Setup & Operations
+- [[Getting-Started]] — Set up and run the project (local & remote)
+- [[Raspberry-Pi-Setup]] — K3s installation, Flux bootstrap, secrets management
+- [[Infrastructure]] — Kubernetes manifests, Traefik, Cloudflare Tunnel, Flux CD
+- [[CI-CD]] — GitHub Actions pipelines, GitOps deployment flow
+
+### Development
+- [[Backend]] — Clean Architecture, API endpoints, entities, services
+- [[Frontend]] — Vue 3 components, composables, API layer, Quasar UI
+- [[Development-Guide]] — Coding conventions, patterns, workflow
+
+---
+
+> **Note:** This wiki is the central knowledge base for the project. When adding a new service or microservice, create a dedicated wiki page under the *Development* section and link it here.
