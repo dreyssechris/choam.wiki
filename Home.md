@@ -27,6 +27,7 @@
 - [[Raspberry-Pi-Setup]] — K3s installation, Flux bootstrap, secrets management
 - [[Infrastructure]] — Kubernetes manifests, Traefik, Cloudflare Tunnel, Flux CD
 - [[CI-CD]] — GitHub Actions pipelines, GitOps deployment flow
+- [[Cloudflare-Tunnel]] — Remote access, SSH config, tunnel operations
 
 ### Development
 - [[Backend]] — Clean Architecture, API endpoints, entities, services
