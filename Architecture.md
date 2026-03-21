@@ -6,16 +6,16 @@ Finance Tracker follows **Clean Architecture** on the backend and a layered comp
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│                        Internet                               │
-│                    (HTTPS via Cloudflare)                      │
+│                        Internet                              │
+│                    (HTTPS via Cloudflare)                    │
 └──────────────────────┬───────────────────────────────────────┘
                        │
-              Cloudflare Tunnel
+                Cloudflare Tunnel
                        │
 ┌──────────────────────▼───────────────────────────────────────┐
-│                   Traefik Ingress Controller                  │
-│                   (built-in with K3s)                         │
-│                                                               │
+│             Traefik Ingress Controller.                      │
+│                (built-in with K3s)                           │
+│                                                              │
 │   /financetracker/api/*  →  api:8080 (ASP.NET Core)          │
 │   /financetracker/*      →  web:80   (nginx + SPA)           │
 │   /                      →  redirect to /financetracker/     │
