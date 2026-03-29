@@ -197,6 +197,24 @@ These are placeholder icons. Replace them with a proper logo while keeping the s
 
 Located at `src/composables/usePwaUpdate.ts`. Called once in `App.vue`. Uses Quasar's `Notify` plugin to show the update prompt. Safe to call in all environments — in development (where no service worker is registered), it is a no-op.
 
+### pwa.d.ts — TypeScript Declaration
+
+The `usePwaUpdate` composable imports from `virtual:pwa-register/vue`:
+
+```typescript
+import { useRegisterSW } from 'virtual:pwa-register/vue'
+```
+
+This module does not exist as a real file on disk — it is a **virtual module** generated at build time by `vite-plugin-pwa`. Vite resolves it correctly at build time, but TypeScript's type checker (`vue-tsc`) does not know about Vite's virtual modules. Without a declaration, TypeScript would report an error on every import from this module, and the type check step in the build (`vue-tsc --noEmit`) would fail.
+
+The file `src/pwa.d.ts` solves this by referencing the type definitions that `vite-plugin-pwa` already ships:
+
+```typescript
+/// <reference types="vite-plugin-pwa/vue" />
+```
+
+This tells TypeScript: "this virtual module exists, and here are its types." It is only relevant for the type checker — it has no effect at runtime.
+
 ---
 
 ## Files
@@ -210,4 +228,4 @@ Located at `src/composables/usePwaUpdate.ts`. Called once in `App.vue`. Uses Qua
 | `public/icons/pwa-512x512.png` | Splash screen / maskable icon |
 | `src/composables/usePwaUpdate.ts` | Update notification composable |
 | `src/App.vue` | Wires up the update composable |
-| `src/pwa.d.ts` | TypeScript declaration for virtual module |
+| `src/pwa.d.ts` | TypeScript declaration for the virtual PWA module (see above) |
