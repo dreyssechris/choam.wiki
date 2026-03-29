@@ -18,6 +18,7 @@ The frontend is a **Vue 3 Single Page Application** built with **Quasar 2** (Mat
 | Dates | date-fns | 4.1 |
 | Icons | @quasar/extras (Material Icons) | — |
 | Number Input | react-number-format | 5.4 |
+| PWA | vite-plugin-pwa | 1.x |
 | Styling | SCSS/Sass | — |
 | App Version | — | 0.2.0 |
 
@@ -40,7 +41,8 @@ src/financetracker-web/
 │   ├── composables/
 │   │   ├── useCategories.ts       # Vue Query composable for categories
 │   │   ├── useTransactions.ts     # Vue Query composable for transactions
-│   │   └── useMonth.ts            # Month filter state composable
+│   │   ├── useMonth.ts            # Month filter state composable
+│   │   └── usePwaUpdate.ts        # PWA update notification (see [[PWA]])
 │   ├── pages/
 │   │   └── TransactionsPage.vue   # Main page (ledger view)
 │   ├── layouts/

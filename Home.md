@@ -32,6 +32,7 @@
 ### Development
 - [[Backend]] — Clean Architecture, API endpoints, entities, services
 - [[Frontend]] — Vue 3 components, composables, API layer, Quasar UI
+- [[PWA]] — Progressive Web App: service worker, caching, offline behavior, update flow
 - [[Development-Guide]] — Coding conventions, patterns, workflow
 
 ---

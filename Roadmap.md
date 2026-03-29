@@ -42,7 +42,8 @@ Goal: Production-ready application with tests, logging, and improved UX.
 - [ ] Improved loading and error states
 - [ ] Tests (Vitest)
 - [ ] Accessibility (a11y) improvements
-- [ ] Dashboard / summary page
+- [ ] Dashboard / summary page (charts with Apache ECharts)
+- [x] PWA: Installable app with offline caching (see [[PWA]])
 
 ### Infrastructure
 - [ ] HTTPS and security headers
@@ -73,12 +74,27 @@ Goal: Scalable event-based communication between services.
 
 ---
 
-## v4.0 — Security & Observability
+## v4.0 — Authentication & Authorization
 
-Goal: Production-grade with auth, monitoring, and centralized logging.
+Goal: Secure multi-user access with Keycloak.
 
 - [ ] Authentication (OpenID Connect / Keycloak)
 - [ ] Authorization (role-based access)
+- [ ] User-scoped data (transactions belong to a user)
+- [ ] Keycloak deployment on K8s (shared infra namespace)
+
+## v5.0 — AI Features
+
+Goal: AI-assisted transaction creation via user input.
+
+- [ ] AI integration (Ollama on RTX 5080)
+- [ ] Abstract AI service interface (swappable provider)
+- [ ] Details TBD
+
+## v6.0 — Observability & Hardening
+
+Goal: Production-grade monitoring and logging.
+
 - [ ] Monitoring: Prometheus + Grafana
 - [ ] Centralized logging: Loki
 - [ ] Distributed tracing
