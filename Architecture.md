@@ -2,7 +2,7 @@
 
 ## System Overview
 
-Finance Tracker follows **Clean Architecture** on the backend and a layered component architecture on the frontend. All services run as containers in a **K3s cluster** on a Raspberry Pi, with **Flux CD** handling GitOps deployments.
+CHOAM follows **Clean Architecture** on the backend and a layered component architecture on the frontend. All services run as containers in a **K3s cluster** on a Raspberry Pi, with **Flux CD** handling GitOps deployments.
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
@@ -16,9 +16,9 @@ Finance Tracker follows **Clean Architecture** on the backend and a layered comp
 │             Traefik Ingress Controller.                      │
 │                (built-in with K3s)                           │
 │                                                              │
-│   /financetracker/api/*  →  api:8080 (ASP.NET Core)          │
-│   /financetracker/*      →  web:80   (nginx + SPA)           │
-│   /                      →  redirect to /financetracker/     │
+│   /choam/api/*  →  api:8080 (ASP.NET Core)          │
+│   /choam/*      →  web:80   (nginx + SPA)           │
+│   /                      →  redirect to /choam/     │
 └──────────┬─────────────────────────┬─────────────────────────┘
            │                         │
     ┌──────▼──────┐           ┌──────▼──────┐
@@ -53,10 +53,10 @@ The backend is split into four projects following Clean Architecture principles:
 
 | Project | Responsibility |
 |---------|---------------|
-| `FinanceTracker.Domain` | Entities (`Transaction`, `Category`), enums, repository interfaces |
-| `FinanceTracker.Application` | Services, DTOs, DI registration — orchestrates use cases |
-| `FinanceTracker.Infrastructure` | EF Core DbContext, repository implementations, migrations |
-| `FinanceTracker.Presentation` | ASP.NET Core host, controllers, middleware, Program.cs |
+| `Choam.Domain` | Entities (`Transaction`, `Category`), enums, repository interfaces |
+| `Choam.Application` | Services, DTOs, DI registration — orchestrates use cases |
+| `Choam.Infrastructure` | EF Core DbContext, repository implementations, migrations |
+| `Choam.Presentation` | ASP.NET Core host, controllers, middleware, Program.cs |
 
 **Dependency rule:** Each layer only depends on the layer below it. Domain has zero dependencies.
 
@@ -83,7 +83,7 @@ The backend is split into four projects following Clean Architecture principles:
 - **Purpose:** Single Page Application for transaction and category management
 - **Communication:** REST calls to the backend via `/api/*`
 - **Production:** Static build served by nginx
-- **Routing Base Path:** `/financetracker/`
+- **Routing Base Path:** `/choam/`
 
 ### Backend (`api`)
 - **Technology:** ASP.NET Core 10 + Entity Framework Core 10
@@ -108,9 +108,9 @@ Browser → Cloudflare → Tunnel → Traefik Ingress → K8s Services
 
 - Cloudflare Tunnel establishes the connection (no port forwarding required)
 - Traefik routes based on URL path with prefix stripping
-- `/financetracker/api/*` → API service (prefix stripped)
-- `/financetracker/*` → Web service (prefix stripped, SPA served from root)
-- `/` → Redirect to `/financetracker/`
+- `/choam/api/*` → API service (prefix stripped)
+- `/choam/*` → Web service (prefix stripped, SPA served from root)
+- `/` → Redirect to `/choam/`
 
 ### Local Development (Docker Compose)
 

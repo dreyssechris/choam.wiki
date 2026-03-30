@@ -1,6 +1,6 @@
 # Getting Started
 
-This guide describes how to set up and run the Finance Tracker project locally.
+This guide describes how to set up and run the CHOAM project locally.
 
 ## Prerequisites
 
@@ -22,8 +22,8 @@ This guide describes how to set up and run the Finance Tracker project locally.
 ## Clone the Repository
 
 ```bash
-git clone https://github.com/dreyssechris/finance-tracker.git
-cd finance-tracker
+git clone https://github.com/dreyssechris/choam.git
+cd choam
 ```
 
 ## Environment Variables
@@ -57,7 +57,7 @@ Once running:
 
 | Service | URL |
 |---------|-----|
-| Frontend (Vite) | http://localhost:5173/financetracker/ |
+| Frontend (Vite) | http://localhost:5173/choam/ |
 | Backend (API) | http://localhost:8080 |
 | Scalar API Docs | http://localhost:8080/scalar/v1 |
 | pgAdmin | http://localhost:8081 |
@@ -73,11 +73,11 @@ Once running:
 
 ```bash
 # Start backend
-cd src/FinanceTracker.Presentation
+cd src/Choam.Presentation
 dotnet watch run
 
 # Start frontend (new terminal)
-cd src/financetracker-web
+cd src/choam-web
 npm install
 npm run dev
 ```
@@ -88,19 +88,19 @@ npm run dev
 
 **Backend:**
 ```bash
-cd src/FinanceTracker.Presentation
+cd src/Choam.Presentation
 
 # Set connection string (User Secrets or environment variable)
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" \
   "Host=localhost;Port=5432;Database=financedb_dev;Username=ft_dbadmin;Password=<pw>"
 
-dotnet restore ../FinanceTracker.slnx
+dotnet restore ../Choam.slnx
 dotnet run
 ```
 
 **Frontend:**
 ```bash
-cd src/financetracker-web
+cd src/choam-web
 npm install
 npm run dev
 ```
@@ -110,10 +110,10 @@ npm run dev
 EF Core migrations are **automatically applied on startup** (see `Program.cs`). For manual migration management:
 
 ```bash
-cd src/FinanceTracker.Presentation
+cd src/Choam.Presentation
 
 # Create a new migration
-dotnet ef migrations add <MigrationName> --project ../FinanceTracker.Infrastructure
+dotnet ef migrations add <MigrationName> --project ../Choam.Infrastructure
 
 # Manually apply migrations
 dotnet ef database update
@@ -145,13 +145,13 @@ The `debug` target starts the API without `dotnet watch`, allowing a debugger to
 ## Project Structure (Overview)
 
 ```
-finance-tracker/
+choam/
 ├── src/
-│   ├── FinanceTracker.Domain/        # Entities, interfaces
-│   ├── FinanceTracker.Application/   # Services, DTOs
-│   ├── FinanceTracker.Infrastructure/# EF Core, repositories
-│   ├── FinanceTracker.Presentation/  # ASP.NET Core API
-│   └── financetracker-web/           # Vue 3 frontend
+│   ├── Choam.Domain/        # Entities, interfaces
+│   ├── Choam.Application/   # Services, DTOs
+│   ├── Choam.Infrastructure/# EF Core, repositories
+│   ├── Choam.Presentation/  # ASP.NET Core API
+│   └── choam-web/           # Vue 3 frontend
 ├── deploy/
 │   ├── compose/                      # Docker Compose files
 │   └── k8s/                          # Kubernetes manifests
@@ -159,7 +159,7 @@ finance-tracker/
 ├── .github/workflows/                # CI/CD pipelines
 ├── .env.example                      # Environment template
 ├── global.json                       # .NET SDK version pin
-└── FinanceTracker.slnx               # .NET solution file
+└── Choam.slnx               # .NET solution file
 ```
 
 For details on individual components, see [[Backend]], [[Frontend]], and [[Infrastructure]].

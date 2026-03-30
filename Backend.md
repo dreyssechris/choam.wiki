@@ -1,4 +1,4 @@
-# Backend — Finance Tracker API
+# Backend — CHOAM API
 
 ## Overview
 
@@ -19,7 +19,7 @@ The backend is an **ASP.NET Core 10 Web API** using **Entity Framework Core 10**
 
 ```
 src/
-├── FinanceTracker.Domain/                # Domain Layer
+├── Choam.Domain/                # Domain Layer
 │   ├── Entities/
 │   │   ├── Category.cs                   # Category entity
 │   │   └── Transaction.cs                # Transaction entity
@@ -29,7 +29,7 @@ src/
 │       ├── ICategoryRepository.cs        # Repository contract
 │       └── ITransactionRepository.cs     # Repository contract
 │
-├── FinanceTracker.Application/           # Application Layer
+├── Choam.Application/           # Application Layer
 │   ├── Dtos/
 │   │   ├── CategoryCreateDto.cs          # Request DTO
 │   │   ├── CategoryReadDto.cs            # Response DTO
@@ -42,7 +42,7 @@ src/
 │   │   └── TransactionService.cs         # Service implementation
 │   └── DependencyInjection.cs            # AddApplication() extension
 │
-├── FinanceTracker.Infrastructure/        # Infrastructure Layer
+├── Choam.Infrastructure/        # Infrastructure Layer
 │   ├── Data/
 │   │   ├── AppDbContext.cs               # EF Core DbContext
 │   │   └── Configurations/
@@ -54,7 +54,7 @@ src/
 │   ├── Migrations/                       # EF Core migrations
 │   └── DependencyInjection.cs            # AddInfrastructure() extension
 │
-├── FinanceTracker.Presentation/          # Presentation Layer
+├── Choam.Presentation/          # Presentation Layer
 │   ├── Controllers/
 │   │   ├── CategoryController.cs         # Category endpoints
 │   │   └── TransactionController.cs      # Transaction endpoints
@@ -63,9 +63,9 @@ src/
 │   ├── Program.cs                        # Entry point
 │   ├── appsettings.json                  # Configuration
 │   ├── Dockerfile                        # Multi-stage build
-│   └── FinanceTracker.Presentation.csproj
+│   └── Choam.Presentation.csproj
 │
-└── FinanceTracker.slnx                   # Solution file
+└── Choam.slnx                   # Solution file
 ```
 
 ## API Endpoints

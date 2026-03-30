@@ -16,7 +16,7 @@ Cloudflare Edge (Zero Trust)
    │  Encrypted Tunnel (QUIC)
    ▼
 Raspberry Pi
-   ├─ Traefik (port 80)  →  K8s Services (Finance Tracker)
+   ├─ Traefik (port 80)  →  K8s Services (CHOAM)
    └─ SSHD (port 22)     →  Remote Administration
 ```
 
@@ -31,8 +31,8 @@ Raspberry Pi
 
 | Hostname | Internal Target | Purpose |
 |----------|----------------|---------|
-| `dev.chrispicloud.dev` | `http://localhost:80` (Traefik) | Dev environment (Finance Tracker) |
-| `chrispicloud.dev` | `http://localhost:80` (Traefik) | Prod environment (Finance Tracker) |
+| `dev.chrispicloud.dev` | `http://localhost:80` (Traefik) | Dev environment (CHOAM) |
+| `chrispicloud.dev` | `http://localhost:80` (Traefik) | Prod environment (CHOAM) |
 | `ssh.chrispicloud.dev` | `ssh://localhost:22` | Remote SSH access |
 
 Traefik (K3s built-in ingress) handles the routing from port 80 to the individual K8s services. See [[Infrastructure]] for Traefik routing rules.
@@ -186,17 +186,17 @@ On first connection via `pi-cf`:
 | Host key mismatch | `ssh-keygen -R ssh.chrispicloud.dev` to clear old key |
 | Token expired | Browser login will re-trigger automatically |
 
-## Accessing Finance Tracker
+## Accessing CHOAM
 
 ### Dev Environment
-Open in browser: `https://dev.chrispicloud.dev/financetracker/`
+Open in browser: `https://dev.chrispicloud.dev/choam/`
 
 ### Prod Environment
-Open in browser: `https://chrispicloud.dev/financetracker/`
+Open in browser: `https://chrispicloud.dev/choam/`
 
 ### API (Dev)
-- Scalar API Docs: `https://dev.chrispicloud.dev/financetracker/api/scalar/v1` (Development mode only)
-- API Base: `https://dev.chrispicloud.dev/financetracker/api/`
+- Scalar API Docs: `https://dev.chrispicloud.dev/choam/api/scalar/v1` (Development mode only)
+- API Base: `https://dev.chrispicloud.dev/choam/api/`
 
 ## Security Properties
 

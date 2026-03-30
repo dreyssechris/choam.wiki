@@ -80,8 +80,8 @@ Both jobs run in parallel. Dependencies are cached for performance.
 | Setup QEMU | Enable ARM64 emulation for cross-compilation |
 | Setup buildx | Docker buildx for multi-platform builds |
 | GHCR Login | `docker login ghcr.io` with `GITHUB_TOKEN` |
-| Build API | Build `prod` target → push `ghcr.io/dreyssechris/finance-tracker-api:dev` and `:sha-<commit>` |
-| Build Web | Build `prod` target → push `ghcr.io/dreyssechris/finance-tracker-web:dev` and `:sha-<commit>` |
+| Build API | Build `prod` target → push `ghcr.io/dreyssechris/choam-api:dev` and `:sha-<commit>` |
+| Build Web | Build `prod` target → push `ghcr.io/dreyssechris/choam-web:dev` and `:sha-<commit>` |
 | Update manifests | `sed` to update `newTag` in `deploy/k8s/overlays/dev/kustomization.yaml` |
 | Commit & push | Commit manifest changes as `github-actions[bot]` |
 
@@ -102,8 +102,8 @@ Same as CD Dev, except:
 
 | Image | Dev Tag | Prod Tag |
 |-------|---------|----------|
-| `ghcr.io/dreyssechris/finance-tracker-api` | `:dev`, `:sha-<commit>` | `:v<version>`, `:latest` |
-| `ghcr.io/dreyssechris/finance-tracker-web` | `:dev`, `:sha-<commit>` | `:v<version>`, `:latest` |
+| `ghcr.io/dreyssechris/choam-api` | `:dev`, `:sha-<commit>` | `:v<version>`, `:latest` |
+| `ghcr.io/dreyssechris/choam-web` | `:dev`, `:sha-<commit>` | `:v<version>`, `:latest` |
 
 All images are built for **linux/arm64** (Raspberry Pi native architecture).
 
@@ -158,8 +158,8 @@ git push origin v0.3.0
        platforms: linux/arm64
        push: true
        tags: |
-         ghcr.io/dreyssechris/finance-tracker-newservice:dev
-         ghcr.io/dreyssechris/finance-tracker-newservice:sha-${{ github.sha }}
+         ghcr.io/dreyssechris/choam-newservice:dev
+         ghcr.io/dreyssechris/choam-newservice:sha-${{ github.sha }}
    ```
 
 2. Add image tag update in the manifest update step

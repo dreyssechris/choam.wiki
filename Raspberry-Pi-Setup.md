@@ -6,7 +6,7 @@
 |----------|-------|
 | **Hardware** | Raspberry Pi |
 | **OS** | Ubuntu Server 24.04 LTS (arm64) |
-| **Purpose** | Hosting Finance Tracker (dev & prod) |
+| **Purpose** | Hosting CHOAM (dev & prod) |
 | **Orchestration** | K3s (lightweight Kubernetes) |
 | **GitOps** | Flux CD v2 |
 | **Access** | SSH via Cloudflare Tunnel |
@@ -70,8 +70,8 @@ K3s comes with **Traefik** as the built-in ingress controller — no separate in
 ### Create Namespaces
 
 ```bash
-kubectl create namespace financetracker-dev
-kubectl create namespace financetracker-prod
+kubectl create namespace choam-dev
+kubectl create namespace choam-prod
 ```
 
 ### Create Secrets
@@ -84,35 +84,35 @@ kubectl create secret docker-registry ghcr-credentials \
   --docker-server=ghcr.io \
   --docker-username=<github-user> \
   --docker-password=<github-pat> \
-  -n financetracker-dev
+  -n choam-dev
 
 kubectl create secret docker-registry ghcr-credentials \
   --docker-server=ghcr.io \
   --docker-username=<github-user> \
   --docker-password=<github-pat> \
-  -n financetracker-prod
+  -n choam-prod
 
 # PostgreSQL credentials
 kubectl create secret generic postgres-credentials \
   --from-literal=POSTGRES_USER=ft_dbadmin \
   --from-literal=POSTGRES_PASSWORD=<password> \
   --from-literal=POSTGRES_DB=financedb_dev \
-  -n financetracker-dev
+  -n choam-dev
 
 kubectl create secret generic postgres-credentials \
   --from-literal=POSTGRES_USER=ft_dbadmin \
   --from-literal=POSTGRES_PASSWORD=<password> \
   --from-literal=POSTGRES_DB=financedb_prod \
-  -n financetracker-prod
+  -n choam-prod
 
 # App secrets (connection strings)
 kubectl create secret generic app-secrets \
   --from-literal=ConnectionStrings__DefaultConnection="Host=postgres;Port=5432;Database=financedb_dev;Username=ft_dbadmin;Password=<password>" \
-  -n financetracker-dev
+  -n choam-dev
 
 kubectl create secret generic app-secrets \
   --from-literal=ConnectionStrings__DefaultConnection="Host=postgres;Port=5432;Database=financedb_prod;Username=ft_dbadmin;Password=<password>" \
-  -n financetracker-prod
+  -n choam-prod
 ```
 
 ## Flux CD Bootstrap
@@ -130,7 +130,7 @@ export GITHUB_TOKEN=<personal-access-token>
 
 flux bootstrap github \
   --owner=dreyssechris \
-  --repository=finance-tracker \
+  --repository=choam \
   --branch=main \
   --path=deploy/k8s/flux \
   --personal
@@ -146,14 +146,14 @@ This:
 
 ```bash
 # Dev environment
-flux create kustomization financetracker-dev \
+flux create kustomization choam-dev \
   --source=flux-system \
   --path="deploy/k8s/overlays/dev" \
   --prune=true \
   --interval=1m
 
 # Prod environment
-flux create kustomization financetracker-prod \
+flux create kustomization choam-prod \
   --source=flux-system \
   --path="deploy/k8s/overlays/prod" \
   --prune=true \
@@ -190,7 +190,7 @@ sudo dpkg -i cloudflared.deb
 cloudflared tunnel login
 
 # Create tunnel
-cloudflared tunnel create financetracker
+cloudflared tunnel create choam
 
 # Create config
 nano ~/.cloudflared/config.yml
@@ -214,9 +214,9 @@ ingress:
 ### Create DNS Records
 
 ```bash
-cloudflared tunnel route dns financetracker dev.chrispicloud.dev
-cloudflared tunnel route dns financetracker chrispicloud.dev
-cloudflared tunnel route dns financetracker ssh.chrispicloud.dev
+cloudflared tunnel route dns choam dev.chrispicloud.dev
+cloudflared tunnel route dns choam chrispicloud.dev
+cloudflared tunnel route dns choam ssh.chrispicloud.dev
 ```
 
 ### Run as System Service
@@ -254,12 +254,12 @@ kubectl get nodes
 # All pods across namespaces
 kubectl get pods -A
 
-# Finance Tracker pods
-kubectl get pods -n financetracker-dev
-kubectl get pods -n financetracker-prod
+# CHOAM pods
+kubectl get pods -n choam-dev
+kubectl get pods -n choam-prod
 
 # Pod logs
-kubectl logs -f deploy/api -n financetracker-dev
+kubectl logs -f deploy/api -n choam-dev
 
 # Flux sync status
 flux get kustomizations
@@ -274,16 +274,16 @@ free -m
 
 ```bash
 # Describe a failing pod
-kubectl describe pod <pod-name> -n financetracker-dev
+kubectl describe pod <pod-name> -n choam-dev
 
 # Check events
-kubectl get events -n financetracker-dev --sort-by='.lastTimestamp'
+kubectl get events -n choam-dev --sort-by='.lastTimestamp'
 
 # Force Flux reconciliation
-flux reconcile kustomization financetracker-dev --with-source
+flux reconcile kustomization choam-dev --with-source
 
 # Check Traefik ingress
-kubectl get ingress -n financetracker-dev
+kubectl get ingress -n choam-dev
 ```
 
 ## Docker Cleanup (Optional)

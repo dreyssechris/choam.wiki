@@ -162,13 +162,13 @@ git push origin v0.3.0
 
 | What | How |
 |------|-----|
-| Backend logs | `docker compose logs -f api` or `kubectl logs -f deploy/api -n financetracker-dev` |
+| Backend logs | `docker compose logs -f api` or `kubectl logs -f deploy/api -n choam-dev` |
 | Frontend logs | Browser DevTools Console |
 | DB inspection | pgAdmin at localhost:8081 |
 | API testing | Scalar UI at localhost:8080/scalar/v1 |
 | Vue state | Vue DevTools browser extension |
 | Query cache | TanStack Query DevTools (built-in) |
 | Network | Browser DevTools Network Tab |
-| K8s status | `kubectl get pods -n financetracker-dev` |
-| K8s logs | `kubectl logs -f <pod> -n financetracker-dev` |
+| K8s status | `kubectl get pods -n choam-dev` |
+| K8s logs | `kubectl logs -f <pod> -n choam-dev` |
 | Flux status | `flux get kustomizations` |

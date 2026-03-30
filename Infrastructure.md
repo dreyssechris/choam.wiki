@@ -10,8 +10,8 @@ The infrastructure runs on a **K3s cluster** (lightweight Kubernetes) on a **Ras
 
 | Namespace | Purpose |
 |-----------|---------|
-| `financetracker-dev` | Development environment |
-| `financetracker-prod` | Production environment |
+| `choam-dev` | Development environment |
+| `choam-prod` | Production environment |
 | `flux-system` | Flux CD controllers |
 
 ### Manifest Structure
@@ -56,7 +56,7 @@ deploy/k8s/
 
 | Property | Value |
 |----------|-------|
-| Image | `ghcr.io/dreyssechris/finance-tracker-api` |
+| Image | `ghcr.io/dreyssechris/choam-api` |
 | Port | 8080 |
 | Replicas | 1 |
 | Memory | 128Mi request / 256Mi limit |
@@ -77,7 +77,7 @@ deploy/k8s/
 
 | Property | Value |
 |----------|-------|
-| Image | `ghcr.io/dreyssechris/finance-tracker-web` |
+| Image | `ghcr.io/dreyssechris/choam-web` |
 | Port | 80 |
 | Replicas | 1 |
 | Memory | 32Mi request / 64Mi limit |
@@ -90,13 +90,13 @@ deploy/k8s/
 Overlays customize the base for each environment:
 
 **Dev overlay** (`overlays/dev/kustomization.yaml`):
-- Sets namespace to `financetracker-dev`
+- Sets namespace to `choam-dev`
 - Generates ConfigMap with `ASPNETCORE_ENVIRONMENT=Development`
 - Patches image tags to `sha-<commit>` (updated by CI/CD)
 - Includes ingress and middleware resources
 
 **Prod overlay** (`overlays/prod/kustomization.yaml`):
-- Sets namespace to `financetracker-prod`
+- Sets namespace to `choam-prod`
 - Generates ConfigMap with `ASPNETCORE_ENVIRONMENT=Production`
 - Patches image tags to `v<version>` (updated by CI/CD on git tags)
 - Includes ingress and middleware resources
@@ -111,22 +111,22 @@ Traefik is built into K3s and serves as the ingress controller.
 
 | Path | Target | Middleware |
 |------|--------|-----------|
-| `/financetracker/api` | `api:8080` | strip-prefix |
-| `/financetracker` | `web:80` | strip-prefix |
+| `/choam/api` | `api:8080` | strip-prefix |
+| `/choam` | `web:80` | strip-prefix |
 | `/` | `web:80` | redirect-to-app |
 
 **Prod** (`chrispicloud.dev`):
 
 | Path | Target | Middleware |
 |------|--------|-----------|
-| `/financetracker/api` | `api:8080` | strip-prefix |
-| `/financetracker` | `web:80` | strip-prefix |
+| `/choam/api` | `api:8080` | strip-prefix |
+| `/choam` | `web:80` | strip-prefix |
 | `/` | `web:80` | redirect-to-app |
 
 ### Middlewares
 
-- **strip-prefix:** Removes `/financetracker` from the request path before forwarding. The API and SPA both serve from root internally.
-- **redirect-to-app:** Redirects `/` to `/financetracker/` via regex redirect.
+- **strip-prefix:** Removes `/choam` from the request path before forwarding. The API and SPA both serve from root internally.
+- **redirect-to-app:** Redirects `/` to `/choam/` via regex redirect.
 
 ## Cloudflare Tunnel
 
@@ -169,7 +169,7 @@ ingress:
 
 ### How It Works
 
-1. Flux monitors the `finance-tracker` git repo (branch: main)
+1. Flux monitors the `choam` git repo (branch: main)
 2. When K8s manifests change (e.g., new image tag in `kustomization.yaml`), Flux detects the diff
 3. Flux applies the changes to the K3s cluster
 4. Resources not present in git are pruned (if `prune: true`)
@@ -183,7 +183,7 @@ kind: GitRepository
 metadata:
   name: flux-system
 spec:
-  url: ssh://git@github.com/dreyssechris/finance-tracker
+  url: ssh://git@github.com/dreyssechris/choam
   ref:
     branch: main
   interval: 1m
@@ -241,7 +241,7 @@ docker compose -f deploy/compose/compose.base.yml -f deploy/compose/compose.loca
 
 | Service | URL |
 |---------|-----|
-| Frontend (Vite) | http://localhost:5173/financetracker/ |
+| Frontend (Vite) | http://localhost:5173/choam/ |
 | Backend (API) | http://localhost:8080 |
 | Scalar API Docs | http://localhost:8080/scalar/v1 |
 | pgAdmin | http://localhost:8081 |
@@ -257,19 +257,19 @@ kubectl create secret docker-registry ghcr-credentials \
   --docker-server=ghcr.io \
   --docker-username=<github-user> \
   --docker-password=<github-pat> \
-  -n financetracker-dev
+  -n choam-dev
 
 # PostgreSQL credentials
 kubectl create secret generic postgres-credentials \
   --from-literal=POSTGRES_USER=ft_dbadmin \
   --from-literal=POSTGRES_PASSWORD=<password> \
   --from-literal=POSTGRES_DB=financedb_dev \
-  -n financetracker-dev
+  -n choam-dev
 
 # App secrets (connection string)
 kubectl create secret generic app-secrets \
   --from-literal=ConnectionStrings__DefaultConnection="Host=postgres;Port=5432;..." \
-  -n financetracker-dev
+  -n choam-dev
 ```
 
 ## Adding a New Service (Infrastructure Checklist)

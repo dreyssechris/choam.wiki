@@ -1,6 +1,6 @@
-# Finance Tracker
+# CHOAM
 
-**Finance Tracker** is a full-stack personal finance application for managing income, expenses, and investments. It runs on a **K3s cluster on a Raspberry Pi** and is accessible via a **Cloudflare Tunnel**.
+**CHOAM** is a full-stack personal finance application for managing income, expenses, and investments. It runs on a **K3s cluster on a Raspberry Pi** and is accessible via a **Cloudflare Tunnel**.
 
 ## Tech Stack
 

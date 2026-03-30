@@ -1,4 +1,4 @@
-# Frontend — Finance Tracker Web
+# Frontend — CHOAM Web
 
 ## Overview
 
@@ -25,7 +25,7 @@ The frontend is a **Vue 3 Single Page Application** built with **Quasar 2** (Mat
 ## Project Structure
 
 ```
-src/financetracker-web/
+src/choam-web/
 ├── src/
 │   ├── main.ts                    # Entry point (Vue app + plugins)
 │   ├── App.vue                    # Root component
@@ -201,7 +201,7 @@ const routes = [
 ];
 ```
 
-- **Base Path:** `/financetracker/` (configured in `vite.config.ts` and router)
+- **Base Path:** `/choam/` (configured in `vite.config.ts` and router)
 - **Single route:** `/` → TransactionsPage (currently the only page)
 - **Catch-all:** Redirects unknown paths to `/`
 
@@ -211,7 +211,7 @@ Key settings in `vite.config.ts`:
 
 ```typescript
 export default defineConfig({
-  base: "/financetracker/",
+  base: "/choam/",
   plugins: [
     vue(),
     quasar({ sassVariables: "src/styles/quasar-variables.scss" })
@@ -225,7 +225,7 @@ export default defineConfig({
       protocol: "wss",
       host: "dev.chrispicloud.dev",
       clientPort: 443,
-      path: "/financetracker/hmr",
+      path: "/choam/hmr",
     },
   },
 });
@@ -268,7 +268,7 @@ server {
 }
 ```
 
-The SPA is served from root because Traefik strips the `/financetracker` prefix before forwarding to the web service.
+The SPA is served from root because Traefik strips the `/choam` prefix before forwarding to the web service.
 
 ## Dockerfile (Multi-Stage)
 
