@@ -113,7 +113,6 @@ Traefik is built into K3s and serves as the ingress controller.
 |------|--------|-----------|
 | `/choam/api` | `api:8080` | strip-prefix |
 | `/choam` | `web:80` | strip-prefix |
-| `/` | `web:80` | redirect-to-app |
 
 **Prod** (`chrispicloud.dev`):
 
@@ -121,12 +120,26 @@ Traefik is built into K3s and serves as the ingress controller.
 |------|--------|-----------|
 | `/choam/api` | `api:8080` | strip-prefix |
 | `/choam` | `web:80` | strip-prefix |
-| `/` | `web:80` | redirect-to-app |
+
+The root path (`/`) is not served — only `/choam` routes to the application.
 
 ### Middlewares
 
 - **strip-prefix:** Removes `/choam` from the request path before forwarding. The API and SPA both serve from root internally.
-- **redirect-to-app:** Redirects `/` to `/choam/` via regex redirect.
+
+## Cloudflare Caching
+
+Cloudflare caches static assets (JS, CSS, images) at the edge. The nginx config in the web container sets `Cache-Control: public, max-age=31536000, immutable` for static assets — Cloudflare respects this and caches aggressively.
+
+**Important:** When static assets change without a URL change (e.g., replacing icon files with the same filename), the Cloudflare cache must be purged manually:
+
+1. Cloudflare Dashboard → `chrispicloud.dev` → **Caching** → **Configuration**
+2. **Purge Cache** → **Custom Purge**
+3. Enter the full URL(s) of the affected file(s)
+
+This does not apply to hashed assets (e.g., `index-a1b2c3.js`) — those have unique URLs per build and are never stale.
+
+---
 
 ## Cloudflare Tunnel
 
