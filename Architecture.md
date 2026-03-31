@@ -16,9 +16,8 @@ CHOAM follows **Clean Architecture** on the backend and a layered component arch
 │             Traefik Ingress Controller.                      │
 │                (built-in with K3s)                           │
 │                                                              │
-│   /choam/api/*  →  api:8080 (ASP.NET Core)          │
-│   /choam/*      →  web:80   (nginx + SPA)           │
-│   /                      →  redirect to /choam/     │
+│   /api/*  →  api:8080 (ASP.NET Core)                 │
+│   /*      →  web:80   (nginx + SPA)                 │
 └──────────┬─────────────────────────┬─────────────────────────┘
            │                         │
     ┌──────▼──────┐           ┌──────▼──────┐
@@ -76,6 +75,19 @@ The backend is split into four projects following Clean Architecture principles:
 └──────────────┘
 ```
 
+### Pages
+
+| Route | Page | Status |
+|-------|------|--------|
+| `/` | TransactionsPage (Ledger) | Implemented |
+| `/chat` | ChatPage | Placeholder |
+| `/analytics` | AnalyticsPage | Placeholder |
+| `/settings` | SettingsPage | Placeholder |
+
+### Design
+
+The frontend uses a custom CHOAM-branded dark theme: JetBrains Mono font, dusty bronze/sand gold color palette, sharp corners, and a film grain overlay. Navigation uses a top bar on desktop and a bottom tab bar on mobile. PWA icons feature the CHOAM crest.
+
 ## Services
 
 ### Frontend (`web`)
@@ -83,7 +95,7 @@ The backend is split into four projects following Clean Architecture principles:
 - **Purpose:** Single Page Application for transaction and category management
 - **Communication:** REST calls to the backend via `/api/*`
 - **Production:** Static build served by nginx
-- **Routing Base Path:** `/choam/`
+- **Routing Base Path:** `/` (subdomain-based routing)
 
 ### Backend (`api`)
 - **Technology:** ASP.NET Core 10 + Entity Framework Core 10
@@ -107,10 +119,10 @@ Browser → Cloudflare → Tunnel → Traefik Ingress → K8s Services
 ```
 
 - Cloudflare Tunnel establishes the connection (no port forwarding required)
-- Traefik routes based on URL path with prefix stripping
-- `/choam/api/*` → API service (prefix stripped)
-- `/choam/*` → Web service (prefix stripped, SPA served from root)
-- `/` → Redirect to `/choam/`
+- Traefik routes based on hostname (subdomain-based routing)
+- `choam-dev.chrispicloud.dev/api/*` → API service
+- `choam-dev.chrispicloud.dev/*` → Web service (SPA served from root)
+- No prefix stripping needed
 
 ### Local Development (Docker Compose)
 

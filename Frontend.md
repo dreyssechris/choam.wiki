@@ -17,7 +17,7 @@ The frontend is a **Vue 3 Single Page Application** built with **Quasar 2** (Mat
 | Validation | Zod | 4.0 |
 | Dates | date-fns | 4.1 |
 | Icons | @quasar/extras (Material Icons) | — |
-| Number Input | react-number-format | 5.4 |
+| Font | JetBrains Mono (Google Fonts) | — |
 | PWA | vite-plugin-pwa | 1.x |
 | Styling | SCSS/Sass | — |
 | App Version | — | 0.2.0 |
@@ -44,7 +44,10 @@ src/choam-web/
 │   │   ├── useMonth.ts            # Month filter state composable
 │   │   └── usePwaUpdate.ts        # PWA update notification (see [[PWA]])
 │   ├── pages/
-│   │   └── TransactionsPage.vue   # Main page (ledger view)
+│   │   ├── TransactionsPage.vue   # Ledger page (transactions)
+│   │   ├── ChatPage.vue           # Chat (placeholder)
+│   │   ├── AnalyticsPage.vue      # Analytics (placeholder)
+│   │   └── SettingsPage.vue       # Settings (placeholder)
 │   ├── layouts/
 │   │   └── MainLayout.vue         # App layout shell
 │   ├── components/
@@ -56,7 +59,9 @@ src/choam-web/
 │   │   ├── Modal.vue              # Generic modal wrapper
 │   │   └── MonthPicker.vue        # Month navigation
 │   └── styles/                    # SCSS stylesheets
-├── public/                        # Static assets
+├── public/
+│   ├── avatars/                   # User avatar icons (pixel-art)
+│   └── icons/                     # PWA icons (CHOAM crest)
 ├── package.json
 ├── vite.config.ts
 ├── tsconfig.json
@@ -104,7 +109,7 @@ const created = await http<Transaction>("/api/transactions", {
 });
 ```
 
-- Base URL from `VITE_API_BASE_URL` (default: `/choam/api`)
+- Base URL from `VITE_API_BASE_URL` (default: `/api`)
 - Automatic `Content-Type: application/json` header
 - Safe URL joining (avoids double slashes)
 - Handles 204/205 no-content responses
@@ -194,16 +199,77 @@ const routes = [
     path: "/",
     component: MainLayout,
     children: [
-      { path: "", component: () => import("../pages/TransactionsPage.vue") }
+      { path: "", name: "ledger", component: () => import("../pages/TransactionsPage.vue") },
+      { path: "chat", name: "chat", component: () => import("../pages/ChatPage.vue") },
+      { path: "analytics", name: "analytics", component: () => import("../pages/AnalyticsPage.vue") },
+      { path: "settings", name: "settings", component: () => import("../pages/SettingsPage.vue") },
     ]
   },
   { path: "/:pathMatch(.*)*", redirect: "/" }
 ];
 ```
 
-- **Base Path:** `/choam/` (configured in `vite.config.ts` and router)
-- **Single route:** `/` → TransactionsPage (currently the only page)
+- **Base Path:** `/` (subdomain-based routing, configured in `vite.config.ts` and router)
+- **Routes:** `/` (Ledger), `/chat`, `/analytics`, `/settings`
 - **Catch-all:** Redirects unknown paths to `/`
+
+## Navigation
+
+### Desktop (> 600px)
+
+The top navigation bar contains:
+- **CHOAM** logo (links to `/`, the Ledger page)
+- Nav links: Chat, Analytics, Settings (active state based on current route)
+- User badge with random avatar and "Administrator" label
+
+### Mobile (< 600px)
+
+Desktop nav links are hidden. A **bottom tab bar** appears with icons and labels for Ledger, Chat, Analytics, and Settings. Active tab is highlighted in gold.
+
+### Avatar System
+
+Each session gets a random pixel-art avatar from `/avatars/` (cloak.png, fremen-mask.png, tleilaxu.png), persisted in `sessionStorage`. This will later be replaced by a proper user system.
+
+## Design System
+
+### Typography
+
+JetBrains Mono is used throughout (body, headlines, labels). Loaded via Google Fonts.
+
+### Color Palette
+
+Quasar theme colors (`src/styles/quasar-variables.scss`):
+
+| Token | Value | Name |
+|-------|-------|------|
+| `$primary` | `#A87B3C` | Dusty Bronze |
+| `$secondary` | `#5F6B4F` | Faded Military Green |
+| `$accent` | `#C6924A` | Sand Bronze |
+| `$dark` | `#12110F` | Warm Black |
+| `$dark-page` | `#0B0A09` | Deep Desert Night |
+| `$positive` | `#6B7757` | Muted Olive |
+| `$negative` | `#6E2C24` | Rust Red |
+
+CSS custom properties (`src/styles/globals.scss`):
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| `--sand-gold` | `#D4A017` | Accent color, active states, buttons |
+| `--surface` | `#000000` | Page background |
+| `--surface-container-high` | `#141414` | Card borders, input backgrounds |
+| `--on-surface` | `#e2e2e2` | Primary text |
+| `--on-surface-variant` | `#777777` | Secondary text, labels |
+
+### Visual Style
+
+- Sharp corners (`border-radius: 0`) on all Quasar components
+- Film grain texture overlay on body (opacity 0.02)
+- Dark theme throughout
+- Gold selection highlight
+
+### Banking-Style Amount Input
+
+The transaction form uses a cents-based integer input that shifts digits from right to left (like the Sparkasse app). Implemented with a `@keydown` handler — no external library. Uses `@beforeinput.prevent` instead of `readonly` to preserve Quasar's focus styling.
 
 ## Vite Configuration
 
@@ -211,7 +277,7 @@ Key settings in `vite.config.ts`:
 
 ```typescript
 export default defineConfig({
-  base: "/choam/",
+  base: "/",
   plugins: [
     vue(),
     quasar({ sassVariables: "src/styles/quasar-variables.scss" })
@@ -223,9 +289,8 @@ export default defineConfig({
     },
     hmr: {
       protocol: "wss",
-      host: "dev.chrispicloud.dev",
+      host: "choam-dev.chrispicloud.dev",
       clientPort: 443,
-      path: "/choam/hmr",
     },
   },
 });
@@ -268,7 +333,7 @@ server {
 }
 ```
 
-The SPA is served from root because Traefik strips the `/choam` prefix before forwarding to the web service.
+The SPA is served from root. Subdomain-based routing means no path prefix stripping is needed.
 
 ## Dockerfile (Multi-Stage)
 

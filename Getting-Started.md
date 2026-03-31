@@ -57,7 +57,7 @@ Once running:
 
 | Service | URL |
 |---------|-----|
-| Frontend (Vite) | http://localhost:5173/choam/ |
+| Frontend (Vite) | http://localhost:5173/ |
 | Backend (API) | http://localhost:8080 |
 | Scalar API Docs | http://localhost:8080/scalar/v1 |
 | pgAdmin | http://localhost:8081 |

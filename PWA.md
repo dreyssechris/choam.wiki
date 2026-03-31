@@ -52,7 +52,7 @@ The build also generates `manifest.webmanifest`, a JSON file that tells the brow
 - The app's name, description, and theme color
 - Which icons to use for the homescreen and splash screen
 - That the app should run in `standalone` mode (no browser chrome — looks like a native app)
-- The scope and start URL (`/choam/`)
+- The scope and start URL (`/`)
 
 This manifest is what enables the browser's "Install App" / "Add to Home Screen" prompt.
 
@@ -71,7 +71,7 @@ A new deployment generates a new service worker with an updated precache manifes
 ### API Calls — NetworkFirst
 
 ```
-URL Pattern: /choam/api/*
+URL Pattern: /api/*
 Strategy:    NetworkFirst
 Timeout:     10 seconds
 Cache:       Up to 50 responses, max 24 hours
@@ -153,10 +153,10 @@ The PWA is configured in `vite.config.ts` as a Vite plugin:
 ```typescript
 VitePWA({
   registerType: 'prompt',           // Show notification instead of auto-reload
-  scope: '/choam/',         // SW controls only this path
+  scope: '/',                        // SW controls the entire domain
   manifest: { ... },                 // Web manifest (name, icons, colors)
   workbox: {
-    navigateFallback: '/choam/index.html',
+    navigateFallback: '/index.html',
     runtimeCaching: [ ... ],         // NetworkFirst for API, CacheFirst for assets
   },
 })
@@ -191,7 +191,7 @@ PWA icons are stored in `public/icons/`:
 | `pwa-192x192.png` | 192x192 | Homescreen icon, favicon |
 | `pwa-512x512.png` | 512x512 | Splash screen, maskable icon |
 
-These contain the CHOAM logo. When replacing, keep the same filenames and sizes.
+These contain the CHOAM crest design. When replacing, keep the same filenames and sizes.
 
 ### usePwaUpdate Composable
 

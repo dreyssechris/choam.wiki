@@ -189,14 +189,14 @@ On first connection via `pi-cf`:
 ## Accessing CHOAM
 
 ### Dev Environment
-Open in browser: `https://dev.chrispicloud.dev/choam/`
+Open in browser: `https://choam-dev.chrispicloud.dev/`
 
 ### Prod Environment
-Open in browser: `https://chrispicloud.dev/choam/`
+Open in browser: `https://choam.chrispicloud.dev/`
 
 ### API (Dev)
-- Scalar API Docs: `https://dev.chrispicloud.dev/choam/api/scalar/v1` (Development mode only)
-- API Base: `https://dev.chrispicloud.dev/choam/api/`
+- Scalar API Docs: `https://choam-dev.chrispicloud.dev/scalar/v1` (Development mode only)
+- API Base: `https://choam-dev.chrispicloud.dev/api/`
 
 ## Security Properties
 

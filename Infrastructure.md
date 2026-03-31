@@ -107,21 +107,23 @@ Traefik is built into K3s and serves as the ingress controller.
 
 ### Routing Rules
 
-**Dev** (`dev.chrispicloud.dev`):
+**Dev** (`choam-dev.chrispicloud.dev`):
 
-| Path | Target | Middleware |
-|------|--------|-----------|
-| `/choam/api` | `api:8080` | strip-prefix |
-| `/choam` | `web:80` | strip-prefix |
+| Path | Target | Description |
+|------|--------|-------------|
+| `/api` | `api:8080` | Backend API |
+| `/scalar` | `api:8080` | API docs |
+| `/openapi` | `api:8080` | OpenAPI spec |
+| `/` | `web:80` | Frontend SPA |
 
-**Prod** (`chrispicloud.dev`):
+**Prod** (`choam.chrispicloud.dev`):
 
-| Path | Target | Middleware |
-|------|--------|-----------|
-| `/choam/api` | `api:8080` | strip-prefix |
-| `/choam` | `web:80` | strip-prefix |
+| Path | Target | Description |
+|------|--------|-------------|
+| `/api` | `api:8080` | Backend API |
+| `/` | `web:80` | Frontend SPA |
 
-The root path (`/`) is not served — only `/choam` routes to the application.
+Subdomain-based routing — no prefix stripping middleware needed.
 
 ### Middlewares
 
@@ -254,7 +256,7 @@ docker compose -f deploy/compose/compose.base.yml -f deploy/compose/compose.loca
 
 | Service | URL |
 |---------|-----|
-| Frontend (Vite) | http://localhost:5173/choam/ |
+| Frontend (Vite) | http://localhost:5173/ |
 | Backend (API) | http://localhost:8080 |
 | Scalar API Docs | http://localhost:8080/scalar/v1 |
 | pgAdmin | http://localhost:8081 |
