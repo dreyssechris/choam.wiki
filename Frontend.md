@@ -104,7 +104,7 @@ const created = await http<Transaction>("/api/transactions", {
 });
 ```
 
-- Base URL from `VITE_API_BASE_URL` (default: `http://localhost:5184`)
+- Base URL from `VITE_API_BASE_URL` (default: `/choam/api`)
 - Automatic `Content-Type: application/json` header
 - Safe URL joining (avoids double slashes)
 - Handles 204/205 no-content responses

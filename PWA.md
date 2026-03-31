@@ -191,7 +191,7 @@ PWA icons are stored in `public/icons/`:
 | `pwa-192x192.png` | 192x192 | Homescreen icon, favicon |
 | `pwa-512x512.png` | 512x512 | Splash screen, maskable icon |
 
-These are placeholder icons. Replace them with a proper logo while keeping the same filenames and sizes.
+These contain the CHOAM logo. When replacing, keep the same filenames and sizes.
 
 ### usePwaUpdate Composable
 
