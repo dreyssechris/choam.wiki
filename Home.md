@@ -28,6 +28,7 @@
 - [[Infrastructure]] — Kubernetes manifests, Traefik, Cloudflare Tunnel, Flux CD
 - [[CI-CD]] — GitHub Actions pipelines, GitOps deployment flow
 - [[Cloudflare-Tunnel]] — Remote access, SSH config, tunnel operations
+- [[Backups]] — PostgreSQL backup strategy, local + R2, restore procedures
 
 ### Development
 - [[Backend]] — Clean Architecture, API endpoints, entities, services
