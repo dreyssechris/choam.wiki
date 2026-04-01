@@ -13,25 +13,45 @@ CHOAM follows **Clean Architecture** on the backend and a layered component arch
                 Cloudflare Tunnel
                        │
 ┌──────────────────────▼───────────────────────────────────────┐
-│             Traefik Ingress Controller.                      │
+│             Traefik Ingress Controller                       │
 │                (built-in with K3s)                           │
 │                                                              │
-│   /api/*  →  api:8080 (ASP.NET Core)                 │
-│   /*      →  web:80   (nginx + SPA)                 │
-└──────────┬─────────────────────────┬─────────────────────────┘
-           │                         │
-    ┌──────▼──────┐           ┌──────▼──────┐
-    │   Frontend  │           │   Backend   │
-    │  Vue 3 +    │           │ ASP.NET     │
-    │  Quasar 2   │           │ Core 10     │
-    │  Port 80    │           │ Port 8080   │
-    └─────────────┘           └──────┬──────┘
-                                     │
-                              ┌──────▼──────┐
-                              │ PostgreSQL  │
-                              │    16       │
-                              │  Port 5432  │
-                              └─────────────┘
+│   auth.chrispicloud.dev    →  keycloak:8080  (Keycloak)     │
+│   choam.chrispicloud.dev/* →  web:80         (nginx + SPA)  │
+│   choam.chrispicloud.dev/api/* → api:8080    (ASP.NET Core) │
+└──────┬──────────────────┬─────────────────┬──────────────────┘
+       │                  │                 │
+┌──────▼──────┐    ┌──────▼──────┐   ┌──────▼──────┐
+│  Keycloak   │    │  Frontend   │   │   Backend   │
+│  (SSO/OIDC) │    │  Vue 3 +    │   │ ASP.NET     │
+│  Port 8080  │    │  Quasar 2   │   │ Core 10     │
+└──────┬──────┘    │  Port 80    │   │ Port 8080   │
+       │           └─────────────┘   └──────┬──────┘
+       │                                    │
+       └──────────────┬─────────────────────┘
+               ┌──────▼──────┐
+               │ PostgreSQL  │
+               │    16       │
+               │  Port 5432  │
+               └─────────────┘
+```
+
+### Planned: AI Service (v2.0)
+
+```
+┌─ Raspberry Pi K3s ──────────────────────┐
+│  AI Service (REST API)                  │
+│    ├─ Authenticated via Keycloak JWT    │
+│    ├─ Proxies LLM requests to Ollama   │
+│    └─ Human-in-the-Loop confirmation   │
+└──────────────────┬──────────────────────┘
+                   │ WireGuard/Tailscale
+┌─ Local PC ───────▼──────────────────────┐
+│  Ollama (NVIDIA RTX 5080)               │
+│    ├─ Text models (llama3, mistral)     │
+│    └─ Vision models (llava)             │
+│  Available only when PC is online       │
+└─────────────────────────────────────────┘
 ```
 
 ## Backend — Clean Architecture
@@ -181,8 +201,9 @@ K3s applies updated manifests → new images pulled → pods restarted
 
 | Version | Architecture |
 |---------|-------------|
-| **v0.2** | Clean Architecture monolith (current) |
-| **v1.0** | Stabilized monolith with tests, logging, error handling |
-| **v2.0** | Microservices — Categories as separate service, API Gateway |
-| **v3.0** | Event Bus (RabbitMQ/Redis), Outbox Pattern |
-| **v4.0** | Auth (OpenID Connect/Keycloak), Monitoring (Prometheus/Grafana) |
+| **v0.5** | Frontend redesign with CHOAM branding and multi-page navigation (current) |
+| **v1.0** | Authentication & Authorization (Keycloak SSO, user-scoped data) |
+| **v2.0** | AI Chat (Ollama on local PC, human-in-the-loop transaction creation) |
+| **v3.0** | Stable Platform (tests, logging, validation, analytics dashboard) |
+| **v4.0** | Microservices & Events (service extraction, API Gateway, event bus) |
+| **v5.0** | Observability & Hardening (Prometheus, Grafana, Loki, tracing) |
