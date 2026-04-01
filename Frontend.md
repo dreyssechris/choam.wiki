@@ -29,10 +29,13 @@ src/choam-web/
 ├── src/
 │   ├── main.ts                    # Entry point (Vue app + plugins)
 │   ├── App.vue                    # Root component
+│   ├── auth/
+│   │   ├── authService.ts         # OIDC UserManager config (Keycloak)
+│   │   └── useAuth.ts             # Reactive auth state composable
 │   ├── router/
-│   │   └── index.ts               # Vue Router config
+│   │   └── index.ts               # Vue Router config + auth guard
 │   ├── api/
-│   │   ├── http.ts                # Generic fetch wrapper
+│   │   ├── http.ts                # Generic fetch wrapper + Bearer token
 │   │   ├── categoryService.ts     # Category REST client
 │   │   └── transactionService.ts  # Transaction REST client
 │   ├── contracts/
@@ -45,6 +48,7 @@ src/choam-web/
 │   │   └── usePwaUpdate.ts        # PWA update notification (see [[PWA]])
 │   ├── pages/
 │   │   ├── TransactionsPage.vue   # Ledger page (transactions)
+│   │   ├── AuthCallbackPage.vue   # OIDC callback (code → token exchange)
 │   │   ├── ChatPage.vue           # Chat (placeholder)
 │   │   ├── AnalyticsPage.vue      # Analytics (placeholder)
 │   │   └── SettingsPage.vue       # Settings (placeholder)
@@ -102,8 +106,8 @@ src/choam-web/
 Generic fetch wrapper with TypeScript generics:
 
 ```typescript
-const data = await http<Transaction[]>("/api/transactions");
-const created = await http<Transaction>("/api/transactions", {
+const data = await api<Transaction[]>("/transactions");
+const created = await api<Transaction>("/transactions", {
   method: "POST",
   body: JSON.stringify(payload),
 });
@@ -111,6 +115,7 @@ const created = await http<Transaction>("/api/transactions", {
 
 - Base URL from `VITE_API_BASE_URL` (default: `/api`)
 - Automatic `Content-Type: application/json` header
+- **Bearer token injection**: Reads current JWT from `useAuth().getAccessToken()` on every call
 - Safe URL joining (avoids double slashes)
 - Handles 204/205 no-content responses
 
@@ -193,24 +198,25 @@ interface Category {
 ## Routing
 
 ```typescript
-// router/index.ts
 const routes = [
+  { path: "/auth/callback", name: "auth-callback", component: AuthCallbackPage },
   {
     path: "/",
     component: MainLayout,
     children: [
-      { path: "", name: "ledger", component: () => import("../pages/TransactionsPage.vue") },
-      { path: "chat", name: "chat", component: () => import("../pages/ChatPage.vue") },
-      { path: "analytics", name: "analytics", component: () => import("../pages/AnalyticsPage.vue") },
-      { path: "settings", name: "settings", component: () => import("../pages/SettingsPage.vue") },
+      { path: "", name: "ledger", component: TransactionsPage },
+      { path: "chat", name: "chat", component: ChatPage },
+      { path: "analytics", name: "analytics", component: AnalyticsPage },
+      { path: "settings", name: "settings", component: SettingsPage },
     ]
   },
   { path: "/:pathMatch(.*)*", redirect: "/" }
 ];
 ```
 
-- **Base Path:** `/` (subdomain-based routing, configured in `vite.config.ts` and router)
-- **Routes:** `/` (Ledger), `/chat`, `/analytics`, `/settings`
+- **Base Path:** `/` (subdomain-based routing)
+- **Routes:** `/` (Ledger), `/chat`, `/analytics`, `/settings`, `/auth/callback`
+- **Auth Guard:** `beforeEach` hook redirects unauthenticated users to Keycloak (skips `/auth/callback`)
 - **Catch-all:** Redirects unknown paths to `/`
 
 ## Navigation
@@ -220,7 +226,8 @@ const routes = [
 The top navigation bar contains:
 - **CHOAM** logo (links to `/`, the Ledger page)
 - Nav links: Chat, Analytics, Settings (active state based on current route)
-- User badge with random avatar and "Administrator" label
+- User badge with random avatar and username from JWT (`preferred_username`)
+- Clicking the avatar triggers logout (redirect to Keycloak)
 
 ### Mobile (< 600px)
 
@@ -228,7 +235,7 @@ Desktop nav links are hidden. A **bottom tab bar** appears with icons and labels
 
 ### Avatar System
 
-Each session gets a random pixel-art avatar from `/avatars/` (cloak.png, fremen-mask.png, tleilaxu.png), persisted in `sessionStorage`. This will later be replaced by a proper user system.
+Each session gets a random pixel-art avatar from `/avatars/` (cloak.png, fremen-mask.png, tleilaxu.png), persisted in `sessionStorage`.
 
 ## Design System
 
@@ -278,26 +285,19 @@ Key settings in `vite.config.ts`:
 ```typescript
 export default defineConfig({
   base: "/",
-  plugins: [
-    vue(),
-    quasar({ sassVariables: "src/styles/quasar-variables.scss" })
-  ],
   server: {
-    port: 5173,
     proxy: {
-      "/api": "http://api:8080",
-    },
-    hmr: {
-      protocol: "wss",
-      host: "choam-dev.chrispicloud.dev",
-      clientPort: 443,
+      "/api": {
+        target: process.env.VITE_API_PROXY_TARGET ?? "http://localhost:5184",
+        changeOrigin: true,
+      },
     },
   },
 });
 ```
 
-- **Proxy:** `/api` requests forwarded to the backend
-- **HMR:** Hot Module Replacement over WSS through Cloudflare Tunnel
+- **Proxy target:** Defaults to `http://localhost:5184` (local Visual Studio backend). Docker Compose overrides to `http://api:8080` via `VITE_API_PROXY_TARGET` env var.
+- **HMR:** WebSocket over WSS through Cloudflare Tunnel (remote dev)
 - **Allowed Hosts:** localhost, Docker hostnames, Pi IP, custom domains
 
 ## Quasar Setup

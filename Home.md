@@ -13,6 +13,7 @@
 | **GitOps**         | Flux CD v2                                          |
 | **Reverse Proxy**  | Traefik (built-in with K3s)                         |
 | **CI/CD**          | GitHub Actions (ARM64 cross-compilation)            |
+| **Auth**           | Keycloak 26 (OIDC / SSO)                           |
 | **Remote Access**  | Cloudflare Tunnel                                   |
 | **Hosting**        | Raspberry Pi (Ubuntu Server, arm64)                 |
 
@@ -23,6 +24,7 @@
 - [[Roadmap]] — Version planning and planned features
 
 ### Setup & Operations
+- [[Authentication]] — Keycloak SSO, OIDC, JWT validation, roles, deployment
 - [[Getting-Started]] — Set up and run the project (local & remote)
 - [[Raspberry-Pi-Setup]] — K3s installation, Flux bootstrap, secrets management
 - [[Infrastructure]] — Kubernetes manifests, Traefik, Cloudflare Tunnel, Flux CD

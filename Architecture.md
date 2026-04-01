@@ -72,10 +72,10 @@ The backend is split into four projects following Clean Architecture principles:
 
 | Project | Responsibility |
 |---------|---------------|
-| `Choam.Domain` | Entities (`Transaction`, `Category`), enums, repository interfaces |
-| `Choam.Application` | Services, DTOs, DI registration — orchestrates use cases |
+| `Choam.Domain` | Entities (`AppUser`, `Transaction`, `Category`), enums, repository interfaces |
+| `Choam.Application` | Services, DTOs, `ICurrentUserService`, DI registration — orchestrates use cases |
 | `Choam.Infrastructure` | EF Core DbContext, repository implementations, migrations |
-| `Choam.Presentation` | ASP.NET Core host, controllers, middleware, Program.cs |
+| `Choam.Presentation` | ASP.NET Core host, controllers, auth pipeline, `UserProvisioningMiddleware`, `CurrentUserService` |
 
 **Dependency rule:** Each layer only depends on the layer below it. Domain has zero dependencies.
 
@@ -159,24 +159,38 @@ Browser → localhost:5173 (Vite Dev Server)
 ## Data Model
 
 ```
-┌─────────────┐       1:N       ┌──────────────┐
+┌──────────────┐
+│   AppUser    │
+├──────────────┤
+│ Id (PK)      │  ← Keycloak sub (UUID)
+│ UserName     │
+│ Email        │
+│ FirstLogin   │
+└──────┬───────┘
+       │ 1:N
+       ├──────────────────────────────┐
+       │                              │
+┌──────▼──────┐       1:N       ┌─────▼────────┐
 │  Category   │◄────────────────│ Transaction  │
 ├─────────────┤                 ├──────────────┤
 │ Id (PK)     │                 │ Id (PK)      │
-│ Name (UQ)   │                 │ Title        │
-└─────────────┘                 │ Amount       │
-                                │ Description  │
+│ Name        │                 │ Title        │
+│ UserId (FK) │                 │ Amount       │
+└─────────────┘                 │ Description  │
                                 │ Date         │
-                                │ Type (Enum)  │
+  UQ(UserId, Name)              │ Type (Enum)  │
                                 │ CategoryId   │
+                                │ UserId (FK)  │
                                 └──────────────┘
 ```
 
 **TransactionType:** `Income` | `Expense` | `Investment`
 
-- Category `"Uncategorized"` (Id=1) is seeded as default
-- Deleting a category reassigns its transactions to Uncategorized
-- Category names are unique
+- All data is user-scoped — each user only sees their own categories and transactions
+- `AppUser` is auto-provisioned on first login (Keycloak `sub` as PK)
+- Each user gets a default `"Uncategorized"` category on first login
+- Deleting a category reassigns its transactions to the user's Uncategorized
+- Category names are unique per user
 - Transactions are sorted newest-first by default
 
 ## Deployment Pipeline
@@ -201,8 +215,8 @@ K3s applies updated manifests → new images pulled → pods restarted
 
 | Version | Architecture |
 |---------|-------------|
-| **v0.5** | Frontend redesign with CHOAM branding and multi-page navigation (current) |
-| **v1.0** | Authentication & Authorization (Keycloak SSO, user-scoped data) |
+| **v0.5** | Frontend redesign with CHOAM branding and multi-page navigation |
+| **v1.0** | Authentication & Authorization — Keycloak SSO, OIDC, user-scoped data (current) |
 | **v2.0** | AI Chat (Ollama on local PC, human-in-the-loop transaction creation) |
 | **v3.0** | Stable Platform (tests, logging, validation, analytics dashboard) |
 | **v4.0** | Microservices & Events (service extraction, API Gateway, event bus) |
