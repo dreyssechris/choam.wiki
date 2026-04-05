@@ -46,6 +46,49 @@ cp .env.example .env
 
 > **Important:** The `.env` file is in `.gitignore` and must never be committed.
 
+## Authentication in Local Development
+
+Local development uses the **production Keycloak instance** on the K3s cluster — there is no local Keycloak container.
+
+### How It Works
+
+```
+Browser (localhost:5173)
+  → Redirect to auth.chrispicloud.dev (Keycloak on Pi, via Cloudflare Tunnel)
+  → User logs in on Keycloak
+  → Redirect back to http://localhost:5173/auth/callback
+  → JWT stored in localStorage
+  → API calls to localhost:5184 with Bearer token
+  → Backend validates JWT against Keycloak's public key (cached on startup)
+```
+
+### Why This Works
+
+| Component | Configuration |
+|-----------|--------------|
+| **Frontend (`authService.ts`)** | `authority` defaults to `https://auth.chrispicloud.dev/realms/choam`. `redirect_uri` uses `window.location.origin`, so it resolves to `http://localhost:5173/auth/callback` automatically. |
+| **Keycloak Client (`choam-web`)** | Valid redirect URIs include `http://localhost:5173/*`. Web origins include the same, allowing CORS for token requests. |
+| **Backend (`appsettings.Development.json`)** | `Authority` points to `https://auth.chrispicloud.dev/realms/choam`. On startup, the JWT middleware fetches the OIDC discovery document and caches Keycloak's public signing key. |
+
+### Prerequisites
+
+- The **Raspberry Pi** must be running with Keycloak and the Cloudflare Tunnel active
+- `auth.chrispicloud.dev` must be reachable from the dev machine
+- Without the Pi, local login is **not possible** — the app will redirect to Keycloak and fail
+
+### Environment Overrides
+
+The Keycloak authority and client ID can be overridden via environment variables if needed (e.g., for a local Keycloak instance in the future):
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `VITE_KEYCLOAK_AUTHORITY` | `https://auth.chrispicloud.dev/realms/choam` | OIDC authority URL |
+| `VITE_KEYCLOAK_CLIENT_ID` | `choam-web` | Keycloak client ID |
+
+These can be set in a `.env.local` file in `src/choam-web/` (gitignored by Vite).
+
+---
+
 ## Running Locally
 
 ### Option 1: Local (Visual Studio + VS Code) — Recommended

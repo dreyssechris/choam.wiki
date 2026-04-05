@@ -389,6 +389,18 @@ headers: { Authorization: `Bearer ${token}` }
 
 The token is fetched fresh on each call (not cached), so silently refreshed tokens are always used.
 
+## Local Development
+
+Local development authenticates against the **production Keycloak instance** (`auth.chrispicloud.dev`) — there is no local Keycloak container. This works because:
+
+1. The frontend's `authService.ts` uses `window.location.origin` for redirect URIs, so on localhost it automatically becomes `http://localhost:5173/auth/callback`
+2. The Keycloak client `choam-web` has `http://localhost:5173/*` registered as a valid redirect URI and web origin
+3. The backend's JWT middleware fetches and caches Keycloak's public signing key on startup via the OIDC discovery endpoint
+
+**Requirement:** The Raspberry Pi with Keycloak must be running and reachable via Cloudflare Tunnel. Without it, local login is not possible.
+
+For full details on the local auth setup (environment overrides, prerequisites), see [[Getting Started#Authentication in Local Development]].
+
 ## Replicating This Setup
 
 To set up the same auth system on a different K8s cluster:

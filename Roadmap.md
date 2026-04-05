@@ -22,7 +22,7 @@ Goal: Refactored codebase with proper architecture and K8s deployment.
 - [x] SPA routing with nginx
 - [x] Documentation (this wiki)
 
-## v0.5 — Frontend Redesign (Current)
+## v0.5 — Frontend Redesign
 
 Goal: CHOAM-branded UI with multi-page navigation.
 
@@ -40,58 +40,38 @@ Goal: CHOAM-branded UI with multi-page navigation.
 
 ---
 
-## v1.0 — Stable Monolith
-
-Goal: Production-ready application with tests, logging, and improved UX.
-
-### Backend
-- [ ] Logging with Serilog (structured logging)
-- [ ] Unit tests (xUnit)
-- [ ] Integration tests
-- [ ] Input validation (FluentValidation or Data Annotations)
-- [ ] Pagination for transaction list
-
-### Frontend
-- [ ] Error boundaries / global error handling
-- [ ] Improved loading and error states
-- [ ] Tests (Vitest)
-- [ ] Accessibility (a11y) improvements
-- [ ] Dashboard / summary page (charts with Apache ECharts)
-- [x] PWA: Installable app with offline caching (see [[PWA]])
-
-### Infrastructure
-- [ ] HTTPS and security headers
-- [ ] Secure secrets management (Sealed Secrets or SOPS)
-- [ ] Backup strategy for PostgreSQL
-
----
-
 ## v1.0 — Authentication & Authorization
 
 Goal: Secure multi-user access with Keycloak SSO.
 
-### Keycloak (Central Identity Provider)
-- [ ] Keycloak deployment on K8s (`keycloak` namespace)
-- [ ] Realm configuration (choam realm, clients, roles)
-- [ ] Subdomain: `auth.chrispicloud.dev`
-- [ ] Shares PostgreSQL instance (separate database)
-- [ ] Roles: `Admin` (sees all ledgers) and `Member` (own ledger only)
+### Completed
 
-### Backend
-- [ ] JWT validation middleware (Keycloak-issued tokens)
-- [ ] `AppUser` domain entity
-- [ ] `UserId` on Transaction entity (user-scoped data)
-- [ ] `ICurrentUserService` (reads claims from JWT)
-- [ ] User-scoped repository queries
-- [ ] `[Authorize]` on all controllers
-- [ ] Data migration: assign existing transactions to admin user
+#### Keycloak (Central Identity Provider)
+- [x] Keycloak deployment on K8s (`keycloak` namespace)
+- [x] Realm configuration (choam realm, clients, roles)
+- [x] Subdomain: `auth.chrispicloud.dev`
+- [x] Dedicated PostgreSQL StatefulSet (separate database)
+- [x] Roles: `director` (sees all ledgers) and `agent` (own ledger only)
 
-### Frontend
-- [ ] OIDC login flow (Authorization Code + PKCE via Keycloak)
-- [ ] `useAuth` composable (token state, login/logout/refresh)
-- [ ] Router guard (unauthenticated → redirect to Keycloak login)
-- [ ] Real user info in navbar (display name, logout button)
-- [ ] Bearer token injection in HTTP client + 401 retry with refresh
+#### Backend
+- [x] JWT validation middleware (Keycloak-issued tokens)
+- [x] `AppUser` domain entity (Keycloak `sub` as PK)
+- [x] `UserId` on Transaction and Category entities (user-scoped data)
+- [x] `ICurrentUserService` (reads claims from JWT)
+- [x] User-scoped repository queries
+- [x] `[Authorize]` on all controllers
+- [x] `UserProvisioningMiddleware` (auto-create user + default category on first login)
+
+#### Frontend
+- [x] OIDC login flow (Authorization Code + PKCE via `oidc-client-ts`)
+- [x] `useAuth` composable (token state, login/logout/refresh)
+- [x] Router guard (unauthenticated → redirect to Keycloak login)
+- [x] User info in navbar (avatar, username from JWT, logout)
+- [x] Bearer token injection in HTTP client
+- [x] `automaticSilentRenew` for token refresh
+
+#### Infrastructure
+- [x] Local dev setup: `compose.db-only.yml` for standalone Postgres + pgAdmin
 
 ---
 
