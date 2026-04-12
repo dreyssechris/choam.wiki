@@ -34,14 +34,18 @@ src/
 │   ├── Dtos/
 │   │   ├── CategoryCreateDto.cs          # Request DTO
 │   │   ├── CategoryReadDto.cs            # Response DTO
+│   │   ├── ChatRequestDto.cs             # Chat request + message history
 │   │   ├── TransactionCreateDto.cs       # Request DTO
 │   │   └── TransactionReadDto.cs         # Response DTO
 │   ├── Interfaces/
 │   │   ├── ICategoryService.cs           # Service interface
+│   │   ├── IChatService.cs               # Chat service interface
 │   │   ├── ICurrentUserService.cs        # Current user from JWT claims
+│   │   ├── IOllamaClient.cs              # Ollama HTTP client interface
 │   │   └── ITransactionService.cs        # Service interface
 │   ├── Services/
 │   │   ├── CategoryService.cs            # Service implementation
+│   │   ├── ChatService.cs                # Chat: prompt building, JSON validation
 │   │   └── TransactionService.cs         # Service implementation
 │   ├── Mapping/
 │   │   └── MappingExtensions.cs          # Entity ↔ DTO mapping
@@ -64,14 +68,16 @@ src/
 ├── Choam.Presentation/          # Presentation Layer
 │   ├── Controllers/
 │   │   ├── CategoryController.cs         # Category endpoints [Authorize]
+│   │   ├── ChatController.cs             # Chat SSE endpoint [Authorize]
 │   │   └── TransactionController.cs      # Transaction endpoints [Authorize]
 │   ├── Middleware/
 │   │   ├── ExceptionHandlingMiddleware.cs
 │   │   └── UserProvisioningMiddleware.cs # Auto-create user on first login
 │   ├── Services/
-│   │   └── CurrentUserService.cs         # ICurrentUserService (reads JWT claims)
+│   │   ├── CurrentUserService.cs         # ICurrentUserService (reads JWT claims)
+│   │   └── OllamaClient.cs              # IOllamaClient (streaming HTTP to Ollama)
 │   ├── Program.cs                        # Entry point + auth pipeline
-│   ├── appsettings.json                  # Configuration (Keycloak authority)
+│   ├── appsettings.json                  # Configuration (Keycloak, Ollama)
 │   ├── Dockerfile                        # Multi-stage build
 │   └── Choam.Presentation.csproj
 │
@@ -106,6 +112,47 @@ src/
 | `POST` | `/api/transactions` | Create transaction | `TransactionCreateDto` | `TransactionReadDto` (201) |
 | `PUT` | `/api/transactions/{id}` | Update transaction | `TransactionCreateDto` | `TransactionReadDto` |
 | `DELETE` | `/api/transactions/{id}` | Delete transaction | — | 204 No Content |
+
+### Chat (AI)
+
+| Method | Endpoint | Description | Request Body | Response |
+|--------|----------|------------|-------------|----------|
+| `POST` | `/api/chat` | Stream AI chat response | `ChatRequestDto` | SSE stream (`text/event-stream`) |
+| `GET` | `/api/chat/available` | Check if Ollama is reachable | — | `boolean` |
+
+**`POST /api/chat`** streams Server-Sent Events:
+
+| Event | Data | Description |
+|-------|------|-------------|
+| `token` | `{"content": "..."}` | One token from the LLM response |
+| `done` | `{"proposal": TransactionCreateDto \| null}` | Stream complete, includes parsed proposal if response was a valid transaction |
+
+**Request body:**
+```json
+{
+  "message": "25 Euro bei Rewe für Lebensmittel",
+  "history": [
+    {"role": "user", "content": "previous message"},
+    {"role": "assistant", "content": "previous response"}
+  ]
+}
+```
+
+**How it works:**
+1. `ChatService` builds a dynamic system prompt (current date, user's categories, username)
+2. Sends messages to Ollama via `OllamaClient` (streaming HTTP)
+3. Streams tokens back to the frontend as SSE events
+4. After stream completes, `TryParseProposalAsync` validates the full response:
+   - Extracts JSON (handles markdown fences, surrounding text)
+   - Validates fields (`title`, `amount`, `type` against `TransactionType` enum)
+   - Resolves category name to `categoryId` (falls back to "Uncategorized")
+5. Returns the proposal as a `TransactionCreateDto` in the `done` event
+
+**Special behaviors:**
+- `POST /api/chat` requires authentication — the system prompt uses the user's categories and username
+- `GET /api/chat/available` is `[AllowAnonymous]` — no user context needed
+- LLM output is treated as an untrusted external boundary (validated and sanitized)
+- The AI never creates transactions directly — it only proposes (Human-in-the-Loop)
 
 ### Health
 

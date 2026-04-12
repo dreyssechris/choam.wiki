@@ -79,20 +79,34 @@ Goal: Secure multi-user access with Keycloak SSO.
 
 Goal: AI-assisted transaction creation via natural language and image input.
 
-### Architecture
-- [ ] AI Service (lightweight container on K8s, proxies to Ollama)
-- [ ] Ollama running on local PC (NVIDIA RTX 5080) — not on Pi
-- [ ] Secure tunnel between Pi and PC (Tailscale/WireGuard)
-- [ ] Availability detection (AI features disabled when PC offline)
-- [ ] Authenticated via Keycloak SSO (same tokens as CHOAM)
+### Completed
 
-### Chat Features
-- [ ] `/chat` page: conversational interface for transaction management
-- [ ] Text prompt → AI extracts transaction fields (title, amount, date, category, type)
+#### Backend
+- [x] `ChatService` with dynamic system prompt (user categories, current date)
+- [x] `OllamaClient` with streaming HTTP (IAsyncEnumerable)
+- [x] `ChatController` with SSE streaming (`POST /api/chat`)
+- [x] LLM output validation (JSON extraction, field validation, category resolution)
+- [x] Ollama availability check (`GET /api/chat/available`, AllowAnonymous)
+- [x] Ollama config in `appsettings.json` (URL, model)
+
+#### Frontend
+- [x] `ChatPage.vue` with streaming chat UI
+- [x] `chatService.ts` SSE streaming client
+- [x] `useChat.ts` composable (session-scoped state, survives route changes)
+- [x] Proposal Card (Confirm / Edit / Discard)
+- [x] Edit opens `TransactionForm` dialog with pre-filled values
+- [x] Confirm creates transaction via existing `POST /api/transactions`
+- [x] AI availability indicator (Online/Offline)
+
+#### Infrastructure
+- [x] Ollama installed locally (RTX 5080, llama3.1:8b Q4_K_M)
+
+### Planned
+- [ ] Secure tunnel between Pi and PC (Tailscale/WireGuard) for K8s deployment
+- [ ] Availability detection on K8s (AI features disabled when PC offline)
 - [ ] Image upload → AI reads receipts/invoices via vision model
-- [ ] **Human-in-the-Loop**: AI proposes action → user reviews preview → user confirms
-- [ ] Confirm creates transaction via CHOAM API, edit opens pre-filled form, cancel discards
 - [ ] Function calling / tool use for structured data extraction
+- [ ] Server-side conversation storage
 
 ### Portability
 - [ ] Architecture designed for transfer to work K8s (SharePoint task creation MVP)

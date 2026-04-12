@@ -36,20 +36,23 @@ src/choam-web/
 │   │   └── index.ts               # Vue Router config + auth guard
 │   ├── api/
 │   │   ├── http.ts                # Generic fetch wrapper + Bearer token
+│   │   ├── chatService.ts         # Chat SSE streaming client
 │   │   ├── categoryService.ts     # Category REST client
 │   │   └── transactionService.ts  # Transaction REST client
 │   ├── contracts/
 │   │   ├── categories.ts          # Category TypeScript types
+│   │   ├── chat.ts                # Chat message and request types
 │   │   └── transactions.ts        # Transaction TypeScript types
 │   ├── composables/
 │   │   ├── useCategories.ts       # Vue Query composable for categories
+│   │   ├── useChat.ts             # Chat state composable (session-scoped)
 │   │   ├── useTransactions.ts     # Vue Query composable for transactions
 │   │   ├── useMonth.ts            # Month filter state composable
 │   │   └── usePwaUpdate.ts        # PWA update notification (see [[PWA]])
 │   ├── pages/
 │   │   ├── TransactionsPage.vue   # Ledger page (transactions)
 │   │   ├── AuthCallbackPage.vue   # OIDC callback (code → token exchange)
-│   │   ├── ChatPage.vue           # Chat (placeholder)
+│   │   ├── ChatPage.vue           # AI chat with transaction proposals
 │   │   ├── AnalyticsPage.vue      # Analytics (placeholder)
 │   │   └── SettingsPage.vue       # Settings (placeholder)
 │   ├── layouts/
@@ -334,6 +337,51 @@ server {
 ```
 
 The SPA is served from root. Subdomain-based routing means no path prefix stripping is needed.
+
+## AI Chat
+
+The `/chat` page provides an AI-powered chat interface for creating transactions via natural language.
+
+### Architecture
+
+```
+ChatPage.vue → useChat() → chatService.ts → POST /api/chat (SSE) → Ollama
+                              ↓
+                         useTransactions().create → POST /api/transactions
+```
+
+### Chat Service (`api/chatService.ts`)
+
+Handles the SSE streaming connection to the backend:
+
+- `streamChat(request, onToken)` — sends a chat request, calls `onToken` for each streamed token, returns the full message and optional `TransactionCreateDto` proposal
+- `checkAvailability()` — checks if Ollama is reachable via `GET /api/chat/available`
+
+The SSE stream is parsed manually from the `ReadableStream` — each `event: token` delivers one text chunk, `event: done` delivers the parsed proposal.
+
+### Chat Composable (`composables/useChat.ts`)
+
+Manages chat state at **module level** (not inside the function), so messages survive route changes within the same session:
+
+- `messages` — reactive array of `ChatMessage` (role, content, optional proposal)
+- `isStreaming` — true while AI is generating a response
+- `isAvailable` — Ollama reachability status
+- `send(text)` — appends user message, streams AI response, attaches proposal if detected
+- `clearMessages()` — resets conversation
+
+State is cleared on page reload or logout (Keycloak redirect triggers full reload).
+
+### Human-in-the-Loop Flow
+
+When the AI detects a transaction in the user's message, it returns a `TransactionCreateDto` as a proposal. The ChatPage renders a **Proposal Card** with three actions:
+
+| Action | Behavior |
+|--------|----------|
+| **Confirm** | Sends the proposal as-is to `POST /api/transactions` via `useTransactions().create` |
+| **Edit** | Opens the `TransactionForm` dialog with pre-filled values, user can modify before creating |
+| **Discard** | Removes the proposal from the message, continues chat |
+
+The AI never creates, edits, or deletes transactions directly.
 
 ## Dockerfile (Multi-Stage)
 

@@ -38,6 +38,9 @@
 - [[PWA]] — Progressive Web App: service worker, caching, offline behavior, update flow
 - [[Development-Guide]] — Coding conventions, patterns, workflow
 
+### AI
+- [[Ollama]] — Local LLM runtime: how LLMs work, Ollama setup, API, function calling, CHOAM integration
+
 ---
 
 > **Note:** This wiki is the central knowledge base for the project. When adding a new service or microservice, create a dedicated wiki page under the *Development* section and link it here.
